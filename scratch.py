@@ -6,7 +6,8 @@ from src.ingestion.pdf_parser import (
     inspect_blocks, naive_extract_text, order_blocks_for_reading, 
     SECTION_HEADING_PATTERN, split_into_sections, parse_pdf)
 import fitz
-from src.ingestion.paper_store import create_database
+from src.ingestion.paper_store import (
+    create_database, insert_paper, get_pending_papers, update_status)
 
 
 xml = search_raw('abs:"retrieval augmented generation"', max_results=2)
@@ -116,6 +117,32 @@ print()
 for s in result.sections:
     print("HEADING:", s.heading, "| length:", len(s.text))
 
-"""
+
 
 create_database("data/processed/papers.db")
+
+xml = search_raw('abs:"retrieval augmented generation"', max_results=2)
+papers = parse_entries(xml)
+
+for paper in papers:
+    insert_paper(
+        "data/processed/papers.db",
+        arxiv_id=paper.arxiv_id,
+        title=paper.title,
+        abstract=paper.abstract,
+        pdf_url=paper.pdf_url,
+    )
+
+print("Inserted", len(papers), "papers")
+
+
+
+pending = get_pending_papers("data/processed/papers.db")
+print(pending)
+"""
+
+
+update_status("data/processed/papers.db", "2512.17194v1", "downloaded")
+
+pending = get_pending_papers("data/processed/papers.db")
+print(pending)
